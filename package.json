@@ -1,0 +1,13 @@
+{
+  "name": "webline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Webline — 공공 웹기록물 대장에서 수집 주기·방식·범위·보존 포맷·재현·메타데이터·보관을 여덟 신호로 판정하는 정적 도구 (KO/EN, 전송 0)",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/webline.test.js",
+    "e2e": "python3 scripts/e2e_check.py",
+    "check": "python3 harness/check.py"
+  }
+}
