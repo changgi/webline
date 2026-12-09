@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""라이브 실조작 검증 — https://changgi.github.io/mailstamp/ 에서 직접 눌러 확인한다.
+"""라이브 실조작 검증 — https://changgi.github.io/webline/ 에서 직접 눌러 확인한다.
 
 사용법: python3 scripts/live_check.py [URL]
 """
@@ -23,7 +23,7 @@ HANGUL = re.compile(r"[\uac00-\ud7af]")
 
 
 def main() -> int:
-    url = (sys.argv[1] if len(sys.argv) > 1 else "https://changgi.github.io/mailstamp/").rstrip("/") + "/"
+    url = (sys.argv[1] if len(sys.argv) > 1 else "https://changgi.github.io/webline/").rstrip("/") + "/"
     results: list[tuple[str, bool, str]] = []
     errors: list[str] = []
     err2: list[str] = []
@@ -43,12 +43,12 @@ def main() -> int:
 
         check("HTTP 200", resp is not None and resp.status == 200, str(resp.status if resp else "none"))
         check("h1 하나", page.locator("h1").count() == 1)
-        check("표본 점수 57.7", page.inner_text("#score") == "57.7", page.inner_text("#score"))
+        check("표본 점수 53.6", page.inner_text("#score") == "53.6", page.inner_text("#score"))
         check("등급 F", page.inner_text("#grade") == "F", page.inner_text("#grade"))
-        check("발견 34건", page.locator("#findings li").count() == 34, str(page.locator("#findings li").count()))
+        check("발견 45건", page.locator("#findings li").count() == 45, str(page.locator("#findings li").count()))
         check("여덟 신호 막대", page.locator("#axis-bars .axis").count() == 8)
-        check("계정 막대 11", page.locator("#record-chart .srow").count() == 11)
-        check("계정 표 11행", page.locator("#chain-table tbody tr").count() == 11)
+        check("사이트 막대 12", page.locator("#record-chart .srow").count() == 12)
+        check("사이트 표 12행", page.locator("#chain-table tbody tr").count() == 12)
 
         with page.expect_download(timeout=20000) as dl:
             page.click("#export-csv")
@@ -65,11 +65,11 @@ def main() -> int:
         page2.on("console", lambda m: err2.append(m.text) if m.type == "error" else None)
         page2.on("pageerror", lambda e: err2.append(str(e)))
         page2.goto(url + "?lang=en", wait_until="load")
-        page2.wait_for_function("document.documentElement.lang === 'en' && document.querySelector('#score').textContent.trim() === '57.7'", timeout=30000)
+        page2.wait_for_function("document.documentElement.lang === 'en' && document.querySelector('#score').textContent.trim() === '53.6'", timeout=30000)
         body = page2.inner_text("body")
         ratio = len(HANGUL.findall(body)) / max(1, len(re.findall(r"[A-Za-z\uac00-\ud7af]", body)))
         check("영문판 한글 0.001 미만", ratio < 0.001, f"{ratio:.4f}")
-        check("영문판 점수 57.7", page2.inner_text("#score") == "57.7", page2.inner_text("#score"))
+        check("영문판 점수 53.6", page2.inner_text("#score") == "53.6", page2.inner_text("#score"))
         check("영문판 lang=en", page2.evaluate("document.documentElement.lang") == "en")
         check("영문판 콘솔 0", len(err2) == 0, "; ".join(err2[:2]))
 
